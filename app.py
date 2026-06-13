@@ -10,16 +10,18 @@ def get_data_from_xml(xml_text: bytes, file_name: str) -> dict:
 
     comprobante = soup.find("Comprobante")
     timbre_fiscal_digital = soup.find("TimbreFiscalDigital")
+    emisor = soup.find("Emisor")
 
     if comprobante is None:
-        raise Warning(f"No se encontró el tag Comprobante en el XML: {file_name}")
+        raise ValueError(f"No se encontró el tag Comprobante en el XML: {file_name}")
 
     if timbre_fiscal_digital is None:
-        raise Warning(
+        raise ValueError(
             f"No se encontró el tag TimbreFiscalDigital en el XML: {file_name}"
         )
 
     fecha_de_factura = comprobante.get("Fecha")
+    nombre = emisor.get("Nombre")
     fecha_de_timbre = timbre_fiscal_digital.get("FechaTimbrado")
     folio = comprobante.get("Folio")
     total = comprobante.get("Total")
@@ -27,6 +29,7 @@ def get_data_from_xml(xml_text: bytes, file_name: str) -> dict:
 
     return {
         "Archivo": file_name,
+        "nombre": nombre,
         "Fecha": fecha_de_factura,
         "FechaTimbrado": fecha_de_timbre,
         "Folio": folio,
@@ -37,7 +40,15 @@ def get_data_from_xml(xml_text: bytes, file_name: str) -> dict:
 
 def create_xlsx_from_xmls(files: list[UploadedFile]):
 
-    columnas = ["Archivo", "Fecha", "FechaTimbrado", "Folio", "Total", "Moneda"]
+    columnas = [
+        "Archivo",
+        "nombre",
+        "Fecha",
+        "FechaTimbrado",
+        "Folio",
+        "Total",
+        "Moneda",
+    ]
     facturas_df = pd.DataFrame(columns=columnas)
 
     for file in files:
