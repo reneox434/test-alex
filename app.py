@@ -2,6 +2,7 @@ from bs4 import BeautifulSoup
 from streamlit.runtime.uploaded_file_manager import UploadedFile
 import pandas as pd
 import streamlit as st
+from datetime import datetime, timedelta
 
 
 def get_data_from_xml(xml_text: bytes, file_name: str) -> dict:
@@ -26,13 +27,16 @@ def get_data_from_xml(xml_text: bytes, file_name: str) -> dict:
     folio = comprobante.get("Folio")
     total = comprobante.get("Total")
     moneda = comprobante.get("Moneda")
+    stamped_at = datetime.fromisoformat(fecha_de_timbre)
+    Fecha_de_expiracion = stamped_at + timedelta(days=30)
 
     return {
         "Archivo": file_name,
-        "nombre": nombre,
-        "Fecha": fecha_de_factura,
-        "FechaTimbrado": fecha_de_timbre,
         "Folio": folio,
+        "Nombre": nombre,
+        "Fecha": fecha_de_factura,
+        "Fecha de timbrado": fecha_de_timbre,
+        "Fecha de expiración": Fecha_de_expiracion,
         "Total": total,
         "Moneda": moneda,
     }
@@ -42,10 +46,11 @@ def create_xlsx_from_xmls(files: list[UploadedFile]):
 
     columnas = [
         "Archivo",
-        "nombre",
-        "Fecha",
-        "FechaTimbrado",
         "Folio",
+        "Nombre",
+        "Fecha",
+        "Fecha de timbrado",
+        "Fecha de expiración",
         "Total",
         "Moneda",
     ]
